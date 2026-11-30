@@ -14,7 +14,9 @@ Brings Windows-like input options to `CCTextInputNode`s.
 - Ability to bypass max input length (can be disabled)
 
 ## Image
-
+New!
+<img width="600" alt="image" src="https://github.com/user-attachments/assets/006b8eda-6d0a-4652-bca6-b64a11782a66" />
+Old.
 <img src="./assets/BetterInputs.png" width="600"/>
 
 ## How to install (from Releases)
