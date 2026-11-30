@@ -1,4 +1,6 @@
-# BetterInputs
+﻿# BetterInputs (Unofficial GD 2.2091 Port)
+
+> **Note:** This is an unofficial Windows port of [SpaghettDev's BetterInputs](https://github.com/SpaghettDev/BetterInputs) updated for **Geometry Dash 2.2091** and **Geode v6.1.0**.
 
 Brings Windows-like input options to `CCTextInputNode`s.
 
@@ -15,51 +17,30 @@ Brings Windows-like input options to `CCTextInputNode`s.
 
 <img src="./assets/BetterInputs.png" width="600"/>
 
-## How to install (from Geode)
-
-1. Get [Geode](https://geode-sdk.org)
-2. Click the Geode button
-3. Click the download tab, find BetterInputs, and click Install!
-
-You'll now be able to finally use text input nodes like they were supposed to be!
-
 ## How to install (from Releases)
 
-1. Download the latest release's BetterInputs.geode file
+1. Download the latest `spaghettdev.betterinputs.geode` file from the [Releases](https://github.com/xXShadowRiftXx/BetterInputs/releases) page
 2. Copy it to `Geometry Dash/geode/mods`
+3. Launch Geometry Dash (requires **Geode v6.1.0+** on **Windows 2.2091**)
 
-## How to build (VSCode)
-
-Run the following commands in your preferred terminal:
-
-```sh
-git clone https://github.com/SpaghettDev/BetterInputs.git
-cd BetterInputs
-code .
-```
-
-Then select "configure project" in the cmake tab and build (F7).
-
-## How to build (Visual Studio)
+## How to build (CLI / Ninja)
 
 Run the following commands in your preferred terminal:
 
 ```sh
-git clone https://github.com/SpaghettDev/BetterInputs.git
+git clone https://github.com/xXShadowRiftXx/BetterInputs.git
 cd BetterInputs
-mkdir build
-cd build
-cmake ..
+geode build --ninja
 ```
 
-Then open the generated solution file (BetterInputs.sln) in Visual Studio.
+## Contact & Support
 
-## Contact
-
-You can contact me through my personal [Discord server](https://discord.gg/3bShQb6Jz3) to get instant™️ support and other stuff ig.
+- **2.2091 Port Issues:** Report bugs specific to this unofficial Windows port on the [GitHub Issues](https://github.com/xXShadowRiftXx/BetterInputs/issues) tab (or ping `@zaza_nator` on Discord).
+- **Original Mod / Upstream:** SpaghettDev's original [Discord server](https://discord.gg/3bShQb6Jz3) (inactive as of early 2026).
 
 ## Credits
 
-- SpaghettDev ([@SpaghettDev](https://github.com/SpaghettDev)): Creator & maintainer.
-- Alphalaneous ([@Alphalaneous](https://github.com/Alphalaneous)): Answered my stupid questions.
-- Prevter ([@Prevter](https://github.com/Prevter)): Also answered my stupid questions.
+- SpaghettDev ([@SpaghettDev](https://github.com/SpaghettDev)): Original creator & maintainer.
+- Alphalaneous ([@Alphalaneous](https://github.com/Alphalaneous)): Answered SpaghettDev's questions.
+- Prevter ([@Prevter](https://github.com/Prevter)): Also answered SpaghettDev's questions.
+- xXShadowRiftXx ([@xXShadowRiftXx](https://github.com/xXShadowRiftXx)): GD 2.2091 / Geode v6.1.0 Windows port & selection fixes.
