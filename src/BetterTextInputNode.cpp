@@ -104,7 +104,7 @@ void BetterTextInputNode::updateBlinkLabelToChar(int pos)
 		clearHighlight();
 }
 
-void BetterTextInputNode::setString(gd::string str)
+void BetterTextInputNode::setString(std::string str)
 {
 	setAndUpdateString(str);
 }
@@ -175,7 +175,7 @@ void BetterTextInputNode::updateCursorPos(std::size_t pos)
 
 	int cursorPos = m_fields->m_pos == -1 ? m_fields->m_string.length() : m_fields->m_pos;
 
-	if (auto placeholderLabel = static_cast<CCLabelBMFontPlus*>(this->m_placeholderLabel))
+	if (auto placeholderLabel = static_cast<CCLabelBMFontPlus*>(this->m_textLabel))
 	{
 		if (m_fields->m_string.empty())
 			return this->m_cursor->setPosition({ 2.f, -1.f });
@@ -183,8 +183,12 @@ void BetterTextInputNode::updateCursorPos(std::size_t pos)
 		float cursorXPos;
 		if (m_fields->m_pos != -1)
 		{
+			if (!placeholderLabel->getChildren() || cursorPos < 0 || cursorPos >= static_cast<int>(placeholderLabel->getChildren()->count()))
+				return;
+
 			auto childChar = static_cast<CCFontSprite*>(placeholderLabel->getChildren()->objectAtIndex(cursorPos));
-			float charPosX = placeholderLabel->getLetterPosXLeft(childChar, this->m_fontValue2, this->m_isChatFont);
+
+			float charPosX = placeholderLabel->getLetterPosXLeft(childChar, this->m_fontValue2, false);
 			cursorXPos = charPosX + (this->m_fontValue1 * placeholderLabel->getScaleX());
 		}
 		else
@@ -197,6 +201,8 @@ void BetterTextInputNode::updateCursorPos(std::size_t pos)
 
 		this->m_cursor->setPosition(placeholderLabel->getPosition() + cursorPos);
 		this->m_cursor->setAnchorPoint({ .5f, placeholderLabel->getAnchorPoint().y });
+		this->m_cursor->setScaleY(placeholderLabel->getScaleY());
+
 	}
 	else
 	{
@@ -237,20 +243,26 @@ void BetterTextInputNode::onRightArrowKey(bool isCtrl, bool isShift)
 		const int currentPos = m_fields->m_pos;
 
 		whileAddingToHighlight([&] {
-			updateBlinkLabelToCharForced(
+			this->updateBlinkLabelToCharForced(
 				BI::utils::findNextSeparator(m_fields->m_string, m_fields->m_pos)
 			);
 		});
 
+
 		if (m_fields->m_highlighted.isHighlighting())
-			highlightFromToPos(
-				currentPos == m_fields->m_highlighted.getFromPos()
-					? m_fields->m_pos
-					: m_fields->m_highlighted.getFromPos(),
-				currentPos == m_fields->m_highlighted.getFromPos()
-					? m_fields->m_highlighted.getToPos()
-					: m_fields->m_pos
-				);
+		{
+			int newFrom = currentPos == m_fields->m_highlighted.getFromPos()
+				? m_fields->m_pos
+				: m_fields->m_highlighted.getFromPos();
+			int newTo = currentPos == m_fields->m_highlighted.getFromPos()
+				? m_fields->m_highlighted.getToPos()
+				: m_fields->m_pos;
+
+			if (newFrom == newTo)
+				clearHighlight();
+			else
+				highlightFromToPos(newFrom, newTo);
+		}
 		else
 			highlightFromToPos(currentPos, m_fields->m_pos);
 
@@ -266,14 +278,19 @@ void BetterTextInputNode::onRightArrowKey(bool isCtrl, bool isShift)
 		});
 
 		if (m_fields->m_highlighted.isHighlighting())
-			highlightFromToPos(
-				currentPos == m_fields->m_highlighted.getFromPos()
-					? m_fields->m_pos
-					: m_fields->m_highlighted.getFromPos(),
-				currentPos == m_fields->m_highlighted.getFromPos()
-					? m_fields->m_highlighted.getToPos()
-					: m_fields->m_pos
-			);
+		{
+			int newFrom = currentPos == m_fields->m_highlighted.getFromPos()
+				? m_fields->m_pos
+				: m_fields->m_highlighted.getFromPos();
+			int newTo = currentPos == m_fields->m_highlighted.getFromPos()
+				? m_fields->m_highlighted.getToPos()
+				: m_fields->m_pos;
+
+			if (newFrom == newTo)
+				clearHighlight();
+			else
+				highlightFromToPos(newFrom, newTo);
+		}
 		else
 			highlightFromToPos(currentPos, m_fields->m_pos);
 
@@ -308,23 +325,32 @@ void BetterTextInputNode::onLeftArrowKey(bool isCtrl, bool isShift)
 
 	if (isCtrl && isShift)
 	{
-		const std::size_t currentPos = m_fields->m_pos;
+		const int currentPos = m_fields->m_pos;
 
 		whileAddingToHighlight([&] {
-			updateBlinkLabelToCharForced(
+			this->updateBlinkLabelToCharForced(
 				BI::utils::findPreviousSeparator(m_fields->m_string, m_fields->m_pos)
 			);
 		});
 
+
 		if (m_fields->m_highlighted.isHighlighting())
-			highlightFromToPos(
-				currentPos == m_fields->m_highlighted.getToPos()
-					? m_fields->m_pos
-					: m_fields->m_highlighted.getToPos(),
-				currentPos == m_fields->m_highlighted.getToPos()
-					? m_fields->m_highlighted.getFromPos()
-					: m_fields->m_pos
-			);
+		{
+			if (currentPos == -1)
+				return highlightFromToPos(m_fields->m_highlighted.getFromPos(), m_fields->m_pos);
+
+			int newFrom = currentPos == m_fields->m_highlighted.getToPos()
+				? m_fields->m_pos
+				: m_fields->m_highlighted.getToPos();
+			int newTo = currentPos == m_fields->m_highlighted.getToPos()
+				? m_fields->m_highlighted.getFromPos()
+				: m_fields->m_pos;
+
+			if (newFrom == newTo)
+				clearHighlight();
+			else
+				highlightFromToPos(newFrom, newTo);
+		}
 		else
 			highlightFromToPos(m_fields->m_pos, currentPos);
 
@@ -344,14 +370,17 @@ void BetterTextInputNode::onLeftArrowKey(bool isCtrl, bool isShift)
 			if (currentPos == -1)
 				return highlightFromToPos(m_fields->m_highlighted.getFromPos(), m_fields->m_pos);
 
-			highlightFromToPos(
-				currentPos == m_fields->m_highlighted.getToPos()
-					? m_fields->m_pos
-					: m_fields->m_highlighted.getToPos(),
-				currentPos == m_fields->m_highlighted.getToPos()
-					? m_fields->m_highlighted.getFromPos()
-					: m_fields->m_pos
-			);
+			int newFrom = currentPos == m_fields->m_highlighted.getToPos()
+				? m_fields->m_pos
+				: m_fields->m_highlighted.getToPos();
+			int newTo = currentPos == m_fields->m_highlighted.getToPos()
+				? m_fields->m_highlighted.getFromPos()
+				: m_fields->m_pos;
+
+			if (newFrom == newTo)
+				clearHighlight();
+			else
+				highlightFromToPos(newFrom, newTo);
 		}
 		else
 			highlightFromToPos(m_fields->m_pos, currentPos);
@@ -374,7 +403,7 @@ void BetterTextInputNode::onUpArrowKey(bool isShift)
 {
 	if (m_fields->m_string.empty()) return;
 
-	if (this->m_placeholderLabel)
+	if (this->m_textLabel)
 	{
 		std::size_t fromPos;
 
@@ -423,7 +452,7 @@ void BetterTextInputNode::onDownArrowKey(bool isShift)
 {
 	if (m_fields->m_string.empty()) return;
 
-	if (this->m_placeholderLabel)
+	if (this->m_textLabel)
 	{
 		std::size_t fromPos;
 
@@ -590,7 +619,7 @@ void BetterTextInputNode::onCopy()
 {
 	if (!m_fields->m_highlighted.isHighlighting()) return;
 
-	clipboard::write(m_fields->m_highlighted.str.data());
+	clipboard::write(std::string(m_fields->m_highlighted.str));
 }
 
 void BetterTextInputNode::onPaste()
@@ -612,7 +641,7 @@ void BetterTextInputNode::onCut()
 {
 	if (!m_fields->m_highlighted.isHighlighting()) return;
 
-	clipboard::write(m_fields->m_highlighted.str.data());
+	clipboard::write(std::string(m_fields->m_highlighted.str));
 
 	insertStrAtPos(
 		m_fields->m_highlighted.getFromPos(),
@@ -636,8 +665,8 @@ void BetterTextInputNode::onStringEmpty()
 	else
 		newString = m_fields->m_placeholder_str;
 
-	if (this->m_placeholderLabel)
-		this->m_placeholderLabel->setString(newString.c_str());
+	if (this->m_textLabel)
+		this->m_textLabel->setString(newString.c_str());
 	else
 		this->m_textArea->setString(newString.c_str());
 	updateBlinkLabelToCharForced(-1);
@@ -654,8 +683,8 @@ void BetterTextInputNode::useUpdateBlinkPos(bool toggle)
 
 void BetterTextInputNode::showTextOrPlaceholder(bool toggle)
 {
-	if (this->m_placeholderLabel)
-		this->m_placeholderLabel->setVisible(toggle);
+	if (this->m_textLabel)
+		this->m_textLabel->setVisible(toggle);
 	else
 		this->m_textArea->setVisible(toggle);
 }
@@ -683,28 +712,33 @@ void BetterTextInputNode::highlightFromToPos(int from, int to)
 	if (from == to)
 		return;
 
+	if (from == 0 && to == -1)
+		this->updateBlinkLabelToCharForced(-1);
+
 	auto highlightColor = getHighlightColor();
 	m_fields->m_highlighted.update(m_fields->m_string, { from, to });
 
-	if (auto label = static_cast<CCLabelBMFontPlus*>(this->m_placeholderLabel))
+	if (auto label = static_cast<CCLabelBMFontPlus*>(this->m_textLabel))
 	{
 		auto highlight = m_fields->m_highlights[0];
 		auto fromCharInfo = getCharNodePosInfo(from, true);
 		auto toCharInfo = getCharNodePosInfo(to, to != -1);
 
-		float topY = fromCharInfo.position.y - getHighlightOffset(label->getScale())
-			+ fromCharInfo.sprite->getScaledContentHeight() / 2.f;
-		float bottomY = toCharInfo.position.y - getHighlightOffset(label->getScale())
-			- toCharInfo.sprite->getScaledContentHeight() / 2.f;
+		if (to == -1)
+		{
+			toCharInfo.position.x = label->getPositionX()
+				+ label->getScaledContentWidth() * (1.f - label->getAnchorPoint().x);
+		}
+
+		float halfHeight = label->getScaledContentHeight() / 2.f;
+		float centerY = fromCharInfo.position.y - getHighlightOffset(label->getScale());
 
 		CCRect rect = createRectFromPoints(
-			{ fromCharInfo.position.x, bottomY },
-			{ toCharInfo.position.x, bottomY },
-			{ toCharInfo.position.x, topY },
-			{ fromCharInfo.position.x, topY }
+			{ fromCharInfo.position.x, centerY - halfHeight },
+			{ toCharInfo.position.x, centerY - halfHeight },
+			{ toCharInfo.position.x, centerY + halfHeight },
+			{ fromCharInfo.position.x, centerY + halfHeight }
 		);
-		// we can get away by just lying about the height
-		rect.size.height = label->getScaledContentHeight();
 
 		drawRect(highlight, rect, highlightColor, .0f, highlightColor);
 
@@ -760,7 +794,7 @@ void BetterTextInputNode::highlightFromToPos(int from, int to)
 					toCharInfo = getCharNodePosInfoAtLine(
 						relativeTo,
 						line,
-						true
+						to != -1
 					);
 
 					hasHighlightedEnd = true;
@@ -939,19 +973,22 @@ CharNodeInfo BetterTextInputNode::getCharNodePosInfo(std::size_t pos, bool isLef
 {
 	std::size_t cursorPos = pos == -1 ? m_fields->m_string.length() - 1 : pos;
 
-	if (auto label = static_cast<CCLabelBMFontPlus*>(this->m_placeholderLabel))
+	if (auto label = static_cast<CCLabelBMFontPlus*>(this->m_textLabel))
 	{
 		auto charNode = static_cast<CCFontSprite*>(
 			label->getChildren()->objectAtIndex(cursorPos)
 		);
 
+		bool isChatFont = std::string_view(label->getFntFile()).find("chatFont") != std::string_view::npos;
+
 		CCPoint charPos{
 			(isLeftAnchored
-				? label->getLetterPosXLeft(charNode, this->m_fontValue2, this->m_isChatFont)
-				: label->getLetterPosXRight(charNode, this->m_fontValue2, true)
+				? label->getLetterPosXLeft(charNode, this->m_fontValue2, isChatFont)
+				: label->getLetterPosXRight(charNode, this->m_fontValue2, !isChatFont)
 			) - label->getScaledContentWidth() * label->getAnchorPoint().x,
 			label->getPositionY()
 		};
+
 
 		// 23.5f is the average content height of a CCFontSprite
 		if (m_fields->m_string[cursorPos] == ' ')
@@ -984,10 +1021,12 @@ CharNodeInfo BetterTextInputNode::getCharNodePosInfo(std::size_t pos, bool isLef
 			targetLabel->getChildren()->objectAtIndex(cursorPos)
 		);
 
+		bool isChatFont = std::string_view(targetLabel->getFntFile()).find("chatFont") != std::string_view::npos;
+
 		CCPoint charPos{
 			(isLeftAnchored
-				? targetLabel->getLetterPosXLeft(charNode, this->m_fontValue2, this->m_isChatFont)
-				: targetLabel->getLetterPosXRight(charNode, this->m_fontValue2, true)
+				? targetLabel->getLetterPosXLeft(charNode, this->m_fontValue2, isChatFont)
+				: targetLabel->getLetterPosXRight(charNode, this->m_fontValue2, !isChatFont)
 			) - targetLabel->getScaledContentWidth() * targetLabel->getAnchorPoint().x,
 			charNode->getPositionY()
 		};
@@ -1040,8 +1079,8 @@ CharNodeInfo BetterTextInputNode::getCharNodePosInfoAtLine(std::size_t pos, std:
 	).y + (targetLabel->getScaledContentHeight() / 2.f);
 	float charXPos = (
 		isLeftAnchored
-			? targetLabel->getLetterPosXLeft(charNode, this->m_fontValue2, this->m_isChatFont)
-			: targetLabel->getLetterPosXRight(charNode, this->m_fontValue2, this->m_isChatFont)
+			? targetLabel->getLetterPosXLeft(charNode, this->m_fontValue2, false)
+			: targetLabel->getLetterPosXRight(charNode, this->m_fontValue2, false)
 		) - targetLabel->getScaledContentWidth() * targetLabel->getAnchorPoint().x;
 
 	if (labelStr[pos] == ' ')
@@ -1076,9 +1115,9 @@ InputNodeTextAreaInfo BetterTextInputNode::getTextLabelInfoFromPos(std::size_t p
 	if (pos == -1)
 		pos = m_fields->m_string.length() - 1;
 
-	if (this->m_placeholderLabel)
+	if (this->m_textLabel)
 		return {
-			this->m_placeholderLabel,
+			this->m_textLabel,
 			0,
 			pos,
 			pos
@@ -1119,11 +1158,11 @@ std::size_t BetterTextInputNode::getClosestCharIdxToXPos(float posX)
 	float minDist = std::numeric_limits<float>::max();
 	std::size_t closestIdx = -2;
 	std::size_t absolutePos = 0;
-	float localPosX = this->m_placeholderLabel->convertToNodeSpace(
+	float localPosX = this->m_textLabel->convertToNodeSpace(
 		this->convertToWorldSpace({ posX, .0f })
 	).x;
 
-	for (std::size_t idx = 0; auto* character : CCArrayExt<CCFontSprite>(this->m_placeholderLabel->getChildren()))
+	for (std::size_t idx = 0; auto* character : CCArrayExt<CCFontSprite>(this->m_textLabel->getChildren()))
 	{
 		if (float dist = std::fabs(character->getPositionX() - localPosX); dist < minDist)
 		{
@@ -1139,7 +1178,7 @@ std::size_t BetterTextInputNode::getClosestCharIdxToXPos(float posX)
 
 std::size_t BetterTextInputNode::getClosestCharIdxToXPos(float posX, CCLabelBMFont* targetLabel)
 {
-	if (this->m_placeholderLabel) return -2;
+	if (this->m_textLabel) return -2;
 
 	float minDist = std::numeric_limits<float>::max();
 	std::size_t closestIdx = -2;
@@ -1211,7 +1250,7 @@ void BetterTextInputNode::setAndUpdateString(const std::string& str)
 			prevPos = -1;
 	}
 
-	CCTextInputNode::setString(str);
+	CCTextInputNode::setString(m_fields->m_string);
 
 	m_fields->m_pos = prevPos;
 

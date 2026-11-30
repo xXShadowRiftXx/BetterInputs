@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <numbers>
 
 #include <Geode/modify/CCTextInputNode.hpp>
@@ -47,7 +48,7 @@ public:
 
 	void updateBlinkLabelToChar(int pos);
 
-	void setString(gd::string str);
+	void setString(std::string str);
 
 
 	void updateCursorBlink(float dt);
