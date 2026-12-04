@@ -191,8 +191,8 @@ void BetterTextInputNode::updateCursorPos(std::size_t pos)
 			float charPosX = placeholderLabel->getLetterPosXLeft(childChar, this->m_fontValue2, false);
 			cursorXPos = charPosX + (this->m_fontValue1 * placeholderLabel->getScaleX());
 		}
-		else
-			cursorXPos = placeholderLabel->getScaledContentWidth() + (2.f * placeholderLabel->getScaleX());
+	else
+		cursorXPos = placeholderLabel->getScaledContentWidth() + (2.f * placeholderLabel->getScaleX());
 
 		float anchorOffsetX = placeholderLabel->getContentWidth() * (1.f - placeholderLabel->getAnchorPoint().x);
 		float offset = anchorOffsetX * placeholderLabel->getScale();
@@ -202,7 +202,6 @@ void BetterTextInputNode::updateCursorPos(std::size_t pos)
 		this->m_cursor->setPosition(placeholderLabel->getPosition() + cursorPos);
 		this->m_cursor->setAnchorPoint({ .5f, placeholderLabel->getAnchorPoint().y });
 		this->m_cursor->setScaleY(placeholderLabel->getScaleY());
-
 	}
 	else
 	{
@@ -1031,12 +1030,14 @@ CharNodeInfo BetterTextInputNode::getCharNodePosInfo(std::size_t pos, bool isLef
 			charNode->getPositionY()
 		};
 
-		if (m_fields->m_string[pos] == ' ')
+		if (m_fields->m_string[cursorPos] == ' ')
 		{
 			charNode->setContentHeight(9.f);
 
-			if (isLeftAnchored)
+			if (isLeftAnchored && charNode->getPositionX() > 0.f)
 				charPos.x = charNode->getPositionX();
+			else if (!isLeftAnchored)
+				charPos.x = targetLabel->getScaledContentWidth() * (1.f - targetLabel->getAnchorPoint().x);
 		}
 
 		return {
@@ -1087,9 +1088,12 @@ CharNodeInfo BetterTextInputNode::getCharNodePosInfoAtLine(std::size_t pos, std:
 	{
 		charNode->setContentHeight(9.f);
 
-		if (isLeftAnchored)
+		if (isLeftAnchored && charNode->getPositionX() > 0.f)
 			charXPos = charNode->getPositionX();
+		else if (!isLeftAnchored)
+			charXPos = targetLabel->getScaledContentWidth() * (1.f - targetLabel->getAnchorPoint().x);
 	}
+
 
 	CCPoint charNodePos = this->convertToNodeSpace(
 		targetLabel->convertToWorldSpace({ charXPos, .0f })

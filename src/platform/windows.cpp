@@ -122,28 +122,15 @@ static LRESULT CALLBACK customWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM
 	}
 	else if (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP)
 	{
-		LRESULT res = CallWindowProcW(s_origWndProc, hwnd, msg, wParam, lParam);
-
 		if (g_selectedInput)
 		{
 			if (msg == WM_LBUTTONDOWN)
-			{
-				CCSize winSize = CCDirector::sharedDirector()->getWinSize();
-				CCPoint mousePos = BI::cocos::getMousePosition();
-
-				CCTouch touch{};
-				touch.setTouchInfo(0, mousePos.x, winSize.height - mousePos.y);
-
 				g_selectedInput->useUpdateBlinkPos(true);
-				g_selectedInput->ccTouchBegan(&touch, nullptr);
-			}
 			else
-			{
 				g_selectedInput->useUpdateBlinkPos(false);
-			}
 		}
 
-		return res;
+		return CallWindowProcW(s_origWndProc, hwnd, msg, wParam, lParam);
 	}
 
 	return CallWindowProcW(s_origWndProc, hwnd, msg, wParam, lParam);

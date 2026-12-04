@@ -19,8 +19,8 @@
     },
     "settings": {
         "allow-any-character": {
-            "name": "Allow any character",
-            "description": "Allows inputting any character (even ones not allowed) into input nodes.",
+            "name": "Bypass character filter",
+            "description": "Allows typing any character (even ones not allowed) in filtered text boxes. Note: Entering non-numeric characters into editor number fields (such as trigger durations or IDs) may cause Geometry Dash to reset the field to 0 or clear it when re-selected.",
             "type": "bool",
             "default": true
         },
